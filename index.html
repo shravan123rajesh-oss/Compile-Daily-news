@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compile Daily News</title>
+<style>
+  body {font-family:'Times New Roman', serif; background-color:#f9f2ef; margin:0; padding:0; color:#4b2e2e;}
+  header {background-color:#8b5e3c;color:#ffe5d9;padding:20px;text-align:center;font-size:2em;font-weight:bold;letter-spacing:2px;}
+  nav {display:flex;justify-content:center;background-color:#a97464;}
+  nav button {background:none;border:none;color:#fff;padding:15px 25px;cursor:pointer;font-size:1em;transition:0.3s;}
+  nav button:hover {background-color:#6b3f2c;}
+  section {padding:20px;}
+  h2 {border-bottom:2px solid #8b5e3c;padding-bottom:5px;margin-bottom:15px;}
+  .article {margin-bottom:15px;padding:10px;border-bottom:1px solid #d4b8a5;}
+  .article h3 {margin:0;font-size:1.2em;}
+  .article p {margin:5px 0;}
+  .read-more {color:#8b5e3c;cursor:pointer;text-decoration:underline;font-weight:bold;}
+  .modal {display:none;position:fixed;z-index:999;left:0;top:0;width:100%;height:100%;overflow:auto;background-color:rgba(0,0,0,0.5);}
+  .modal-content {background-color:#fff0eb;margin:10% auto;padding:20px;border:1px solid #8b5e3c;width:90%;max-width:600px;border-radius:8px;color:#4b2e2e;}
+  .close {color:#8b5e3c;float:right;font-size:1.5em;font-weight:bold;cursor:pointer;}
+  .ad-space {margin:20px 0;text-align:center;background-color:#d4b8a5;padding:15px;color:#4b2e2e;font-weight:bold;}
+</style>
+</head>
+<body>
+
+<header>COMPILE DAILY NEWS</header>
+<nav id="navButtons"></nav>
+<section id="newsContainer"></section>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close" id="modalClose">&times;</span>
+    <h3 id="modalTitle"></h3>
+    <p id="modalContent"></p>
+    <p><em id="modalSource"></em></p>
+  </div>
+</div>
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3026884626995196"
+     crossorigin="anonymous"></script>
+
+<script>
+const newsData = {
+  "sections": [
+    {
+      "name":"Top Stories",
+      "articles":[
+        {"title":"Charlie Kirk Assassinated at Utah College Event","summary":"Conservative commentator Charlie Kirk was fatally shot during a speaking engagement at a college in Utah.","content":"Conservative commentator Charlie Kirk was fatally shot during a speaking engagement at a college in Utah. The suspect, identified as 22-year-old Tyler Robinson, is in custody. This incident has sparked nationwide debates on political violence and free speech, with law enforcement investigating the motives behind the attack.","source":"NDTV"},
+        {"title":"U.S. to Deploy National Guard to Memphis Amid Rising Unrest","summary":"President Trump announced the deployment of the National Guard to Memphis due to escalating protests.","content":"President Trump announced the deployment of the National Guard to Memphis following escalating protests and civil unrest. The move aims to restore order and ensure public safety in the region. Officials have called for peaceful demonstrations and warned against violence.","source":"NDTV"},
+        {"title":"Israeli Airstrike Targets Hamas Leadership in Doha","summary":"An Israeli airstrike targeted Hamas leadership in Doha, Qatar, resulting in multiple casualties.","content":"An Israeli airstrike targeted Hamas leadership in Doha, Qatar, resulting in multiple casualties. The strike has heightened tensions in the Middle East, prompting diplomatic discussions and condemnation from several international actors. Humanitarian organizations are monitoring the situation closely.","source":"Wikipedia"},
+        {"title":"North Korea Conducts Another Missile Test","summary":"North Korea fired ballistic missiles into the sea, raising international tensions.","content":"North Korea conducted another missile test, launching ballistic missiles into the Sea of Japan. The test comes amid stalled diplomatic negotiations and has prompted condemnation from South Korea, Japan, and the United Nations.","source":"BBC News"},
+        {"title":"Global Markets React to Fed Interest Rate Decision","summary":"Stock markets worldwide experienced volatility following the Federal Reserve's announcement.","content":"Global financial markets experienced heightened volatility after the Federal Reserve announced its decision to maintain interest rates. Analysts predict potential ripple effects on currency markets, bond yields, and investment strategies worldwide.","source":"Reuters"}
+      ]
+    },
+    {
+      "name":"Breaking News",
+      "articles":[
+        {"title":"Massive Floods Hit Southern Europe","summary":"Severe flooding in Southern Europe has displaced thousands.","content":"Heavy rains and severe flooding have swept across Southern Europe, particularly in Spain and Italy, displacing thousands of residents. Emergency services are conducting rescue operations, and governments are coordinating relief efforts.","source":"Euronews"},
+        {"title":"Wildfires Rage Across Western USA","summary":"Wildfires in California and Oregon continue to grow out of control.","content":"Wildfires in California and Oregon have destroyed thousands of acres, forcing evacuations and overwhelming firefighting resources. Authorities warn residents to stay alert as winds could worsen the situation.","source":"CNN"},
+        {"title":"Earthquake Shakes Southern Japan","summary":"A 6.2 magnitude earthquake was recorded near Kyushu.","content":"A 6.2 magnitude earthquake struck near Kyushu in southern Japan, causing structural damage to buildings and minor injuries. Japan's meteorological agency has issued safety guidelines and is monitoring aftershocks.","source":"NHK"},
+        {"title":"Stock Market Flash Crash Hits Asia","summary":"Asian stock exchanges experienced sudden sharp drops in value.","content":"Asian stock markets experienced a sudden 'flash crash,' wiping billions in market value within minutes. Experts attribute the volatility to algorithmic trading and global economic uncertainty.","source":"Bloomberg"},
+        {"title":"New COVID-19 Variant Discovered in South America","summary":"Scientists have identified a new coronavirus variant in Brazil.","content":"A new variant of COVID-19 has been detected in Brazil, raising concerns about increased transmissibility. Health authorities are studying the variant's characteristics and advising vaccination and safety measures.","source":"WHO"}
+      ]
+    },
+    {
+      "name":"Sports",
+      "articles":[
+        {"title":"England Wins Historic T20I Series","summary":"England's cricket team achieves a record-breaking T20I victory.","content":"England's cricket team achieved a historic T20I series win, breaking multiple records for highest runs and fastest centuries. Fans celebrated nationwide, and analysts praised the team's strategy and performance.","source":"ESPN"},
+        {"title":"Team India Prepares for Upcoming Pakistan Series","summary":"Team India announces training camp ahead of matches against Pakistan.","content":"Team India is preparing for the upcoming series against Pakistan with an intensive training camp focusing on fitness and strategy. Officials emphasize sportsmanship and fair play during the international series.","source":"NDTV Sports"},
+        {"title":"Rams vs. Texans: Violent Fan Altercation Recorded","summary":"A fan fight erupted during the Rams vs. Texans game.","content":"During the Rams vs. Texans game, a violent altercation broke out among fans. Stadium security intervened, and authorities are investigating to prevent future incidents. The league has condemned the behavior.","source":"Yahoo Sports"},
+        {"title":"Tokyo Marathon: Record Number of Participants","summary":"The Tokyo Marathon sees unprecedented turnout this year.","content":"The Tokyo Marathon recorded a new participation record with over 40,000 runners. Organizers highlighted improved safety measures and global representation in the event.","source":"Japan Times"},
+        {"title":"US Open Tennis Finals Conclude with Historic Win","summary":"The US Open concluded with a thrilling final match.","content":"The US Open Tennis Finals concluded with an intense match, resulting in a historic victory for the winner. Fans worldwide tuned in to witness one of the most exciting finals in recent years.","source":"ATP Tour"}
+      ]
+    },
+    {
+      "name":"Entertainment",
+      "articles":[
+        {"title":"Coldplay Tour Breaks Attendance Record","summary":"Coldplay's 'Music of the Spheres' tour sets a new record.","content":"Coldplay's 'Music of the Spheres' World Tour broke attendance records, selling over 13 million tickets. Critics praised the innovative stage design and audience engagement.","source":"BBC News"},
+        {"title":"Dylan's T-Shirt Club Gains Celebrity Fans","summary":"Hollywood stars are spotted wearing Dylan's designs.","content":"Dylan, an 11-year-old entrepreneur, has gained fame for his T-Shirt Club. Celebrities like Josh Brolin and Pharrell Williams have been seen sporting his designs, bringing global attention to his brand.","source":"El País"},
+        {"title":"Elizabeth Hurley Celebrates 30 Years on the Red Carpet","summary":"Hurley remains a style icon after three decades.","content":"Elizabeth Hurley continues to inspire with her red carpet appearances, maintaining a signature style that blends elegance and glamour. She is celebrated for her influence in fashion and film.","source":"El País"},
+        {"title":"Oscars 2025: Best Picture and Highlights","summary":"The Oscars ceremony awards Best Picture and other top honors.","content":"The 2025 Oscars awarded Best Picture to the acclaimed film 'Eternal Horizons.' The ceremony featured memorable performances and speeches highlighting social issues and cinematic achievements.","source":"Variety"},
+        {"title":"Film Festival 2025 Showcases Emerging Directors","summary":"Young directors featured at an international film festival.","content":"The 2025 Film Festival showcased emerging directors from around the world, highlighting innovative storytelling and creative cinematography. Critics noted the diversity of voices and styles.","source":"Hollywood Reporter"}
+      ]
+    },
+    {
+      "name":"Technology",
+      "articles":[
+        {"title":"Goldman Sachs Predicts $200B Global Music Market by 2035","summary":"Global music market expected to reach $200 billion.","content":"Goldman Sachs projects the global music market will grow to $200 billion by 2035, driven by streaming, digital platforms, and live performances. Analysts note increasing investments from tech companies.","source":"El País"},
+        {"title":"Experts Expose Global Gadget Theft Network","summary":"Security researchers reveal international gadget theft operations.","content":"A global network of gadget thieves has been uncovered by security experts. Sophisticated methods involve cyber intrusion and physical theft. Authorities urge consumers to use enhanced security measures.","source":"El País"},
+        {"title":"Max Schrems Critiques Cloud Computing Monopolies","summary":"Privacy advocate warns about monopolies in cloud computing.","content":"Privacy advocate Max Schrems criticized cloud computing giants, labeling them as monopolistic entities that limit user freedom. He called for stronger regulation and increased digital autonomy.","source":"El País"},
+        {"title":"AI Startups Raise $1B in Funding Round","summary":"Artificial Intelligence startups secure massive investment.","content":"AI startups raised a total of $1 billion in the latest funding round, signaling strong investor confidence. Areas include natural language processing, robotics, and healthcare AI solutions.","source":"TechCrunch"},
+        {"title":"Quantum Computing Breakthrough Announced","summary":"Scientists achieve new milestone in quantum computing.","content":"Researchers announced a breakthrough in quantum computing, achieving unprecedented computational speeds. The development could revolutionize industries from cryptography to materials science.","source":"Wired"}
+      ]
+    },
+    {
+      "name":"Space",
+      "articles":[
+        {"title":"NASA Launches Artemis II Mission","summary":"NASA prepares for crewed moon mission.","content":"NASA successfully launched Artemis II, the first crewed mission aiming to orbit the Moon. This historic flight marks a major step in lunar exploration and future Mars missions.","source":"NASA"},
+        {"title":"SpaceX Starship Test Flight","summary":"Starship completes orbital test flight.","content":"SpaceX's Starship completed a successful orbital test flight, demonstrating new reusable rocket technology and advancing commercial spaceflight capabilities.","source":"SpaceX"},
+        {"title":"James Webb Telescope Captures New Galaxy","summary":"Astronomers discover a distant galaxy.","content":"The James Webb Space Telescope captured images of a previously unknown distant galaxy, providing new insights into the early universe and cosmic formation.","source":"NASA"},
+        {"title":"China Plans Lunar Base by 2030","summary":"China announces ambitious lunar goals.","content":"China plans to build a permanent lunar research base by 2030, aiming to advance scientific studies and international collaboration in space.","source":"CNSA"},
+        {"title":"Astronauts Conduct Spacewalk on ISS","summary":"ISS crew completes maintenance spacewalk.","content":"Astronauts aboard the ISS conducted a successful spacewalk to repair and upgrade station systems, ensuring continued operation and safety for future missions.","source":"ESA"}
+      ]
+    },
+    {
+      "name":"Lifestyle",
+      "articles":[
+        {"title":"10 Tips for Healthy Living","summary":"Experts share wellness advice.","content":"Nutritionists and fitness experts provide ten practical tips for maintaining a healthy lifestyle, covering diet, exercise, sleep, and mental well-being.","source":"Healthline"},
+        {"title":"Top Travel Destinations for 2025","summary":"Explore trending vacation spots.","content":"Travel experts highlight the top destinations for 2025, including hidden gems and popular tourist cities offering unique cultural experiences.","source":"Lonely Planet"},
+        {"title":"Minimalist Home Design Ideas","summary":"Simplify your living space.","content":"Interior designers share creative ideas for minimalist home decor, focusing on functional spaces and aesthetic simplicity.","source":"Elle Decor"},
+        {"title":"Mindfulness and Meditation Techniques","summary":"Reduce stress and increase focus.","content":"Guides on practicing mindfulness and meditation to improve mental health, reduce stress, and increase productivity in daily life.","source":"Mindful"},
+        {"title":"Eco-Friendly Fashion Trends","summary":"Sustainable clothing gains popularity.","content":"Sustainable fashion brands and eco-conscious trends are becoming mainstream, promoting ethical production and environmentally friendly materials.","source":"Vogue"}
+      ]
+    },
+    {
+      "name":"Opinion",
+      "articles":[
+        {"title":"The Future of Renewable Energy","summary":"Experts discuss clean energy trends.","content":"Thought leaders explore the future of renewable energy technologies, policy challenges, and potential global impact on sustainability.","source":"Forbes"},
+        {"title":"Political Polarization in Modern Societies","summary":"Analysts examine growing divides.","content":"Commentators analyze the causes and consequences of increasing political polarization and suggest pathways for constructive dialogue.","source":"The Guardian"},
+        {"title":"Tech Giants and Privacy Concerns","summary":"Debate over user data handling.","content":"Experts discuss privacy concerns surrounding large tech companies, highlighting the balance between innovation and user protection.","source":"Wired"},
+        {"title":"Economic Outlook Post-Pandemic","summary":"Financial experts provide forecasts.","content":"Economists provide insight into global economic recovery, inflation trends, and market predictions following the pandemic.","source":"Financial Times"},
+        {"title":"The Role of AI in Education","summary":"AI applications in learning environments.","content":"Educators explore how artificial intelligence is transforming classrooms, personalized learning, and student engagement.","source":"EdTech Magazine"}
+      ]
+    }
+  ]
+};
+
+const container = document.getElementById('newsContainer');
+const nav = document.getElementById('navButtons');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalContent = document.getElementById('modalContent');
+const modalSource = document.getElementById('modalSource');
+const modalClose = document.getElementById('modalClose');
+
+// Setup nav buttons
+function setupNav() {
+  newsData.sections.forEach(section => {
+    const btn = document.createElement('button');
+    btn.innerText = section.name;
+    btn.onclick = () => showSection(section.name);
+    nav.appendChild(btn);
+  });
+}
+
+// Show a section
+function showSection(name) {
+  const section = newsData.sections.find(s => s.name === name);
+  if (!section) return;
+  container.innerHTML = `<h2>${section.name}</h2>`;
+  section.articles.forEach((a, index) => {
+    const articleDiv = document.createElement('div');
+    articleDiv.className = 'article';
+    articleDiv.innerHTML = `<h3>${a.title}</h3><p>${a.summary}</p><span class="read-more" onclick="openModal(${newsData.sections.indexOf(section)}, ${index})">Read More</span>`;
+    container.appendChild(articleDiv);
+  });
+  const adDiv = document.createElement('div');
+  adDiv.className = 'ad-space';
+  adDiv.innerHTML = "Ad Space Here";
+  container.appendChild(adDiv);
+}
+
+// Modal
+function openModal(sectionIndex, articleIndex) {
+  const article = newsData.sections[sectionIndex].articles[articleIndex];
+  modalTitle.innerText = article.title;
+  modalContent.innerText = article.content;
+  modalSource.innerText = "Source: " + article.source;
+  modal.style.display = 'block';
+}
+
+modalClose.onclick = () => modal.style.display = 'none';
+window.onclick = (e) => { if (e.target==modal) modal.style.display='none'; };
+
+// Init
+setupNav();
+showSection(newsData.sections[0].name);
+</script>
+
+</body>
+</html>
